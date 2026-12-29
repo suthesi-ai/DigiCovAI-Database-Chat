@@ -36,9 +36,10 @@ class LocalLLM:
                 "reason": "",
             }
 
+        
         # Find the customer who placed the most orders
         if (
-            "most orders" in q
+            re.search(r"\bmost\s+orders?\b", q)
             and ("customer" in q or "who" in q)
         ):
             return {
@@ -47,7 +48,8 @@ class LocalLLM:
                     "SELECT c.customer_id, c.name, "
                     "COUNT(o.order_id) AS order_count "
                     "FROM customers c "
-                    "JOIN orders o ON c.customer_id = o.customer_id "
+                    "JOIN orders o "
+                    "ON c.customer_id = o.customer_id "
                     "GROUP BY c.customer_id, c.name "
                     "ORDER BY order_count DESC "
                     "LIMIT 1"
@@ -55,7 +57,8 @@ class LocalLLM:
                 "clarification": "",
                 "reason": "",
             }
-                # Top customers by total spending
+
+        # Top customers by total spending
         if (
             "top 3 customers" in q
             and "spending" in q
@@ -106,7 +109,7 @@ class LocalLLM:
                 "clarification": "",
                 "reason": "",
             }
-                # Reject questions about information not in the database
+        # Reject questions about information not in the database
         unavailable_keywords = [
             "salary",
             "age",
